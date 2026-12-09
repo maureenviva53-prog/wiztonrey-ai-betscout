@@ -83,7 +83,7 @@ $('calculate').addEventListener('click',()=>{
  const combined=odds.reduce((a,b)=>a*b,1), payout=stake*combined, implied=100/combined;
  $('accum').innerHTML='<div class="big">'+combined.toFixed(3)+'x</div><p>Legs: '+odds.length+' · Combined implied break-even probability: <b>'+implied.toFixed(2)+'%</b></p><p>Hypothetical gross return: <b>'+unit+payout.toFixed(2)+'</b></p><p class="small">Hypothetical net gain if all selections win: '+unit+(payout-stake).toFixed(2)+'. Actual bookmaker terms, limits, voids and rounding may differ.</p>';
 });
-const KEY='wiztonrey-betscout-journal-v2';
+const KEY='wiztonrey-betscout-journal-v1';
 const TOKEN_KEY='betscout-football-data-token';
 const isoDate=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 $('dateFrom').value=isoDate(new Date());
