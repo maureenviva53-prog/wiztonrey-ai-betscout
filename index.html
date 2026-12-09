@@ -77,8 +77,7 @@ function assess(){
 }
 $('assess').addEventListener('click',assess);
 $('calculate').addEventListener('click',()=>{
- const raw=$('legs').value.split(/[,
-]+/).map(x=>x.trim()).filter(Boolean), odds=raw.map(num), stake=num($('stake').value), unit=$('unit').value||'';
+ const raw=$('legs').value.split(',').map(x=>x.trim()).filter(Boolean), odds=raw.map(num), stake=num($('stake').value), unit=$('unit').value||'';
  if(!odds.length||odds.some(x=>!Number.isFinite(x)||x<=1)||!Number.isFinite(stake)||stake<0){$('accum').textContent='Enter valid decimal odds above 1.00 and a non-negative stake.';return}
  const combined=odds.reduce((a,b)=>a*b,1), payout=stake*combined, implied=100/combined;
  $('accum').innerHTML='<div class="big">'+combined.toFixed(3)+'x</div><p>Legs: '+odds.length+' · Combined implied break-even probability: <b>'+implied.toFixed(2)+'%</b></p><p>Hypothetical gross return: <b>'+unit+payout.toFixed(2)+'</b></p><p class="small">Hypothetical net gain if all selections win: '+unit+(payout-stake).toFixed(2)+'. Actual bookmaker terms, limits, voids and rounding may differ.</p>';
