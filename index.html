@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<meta name="description" content="Wiztonrey AI BetScout — a transparent football research, odds and paper-tracking workspace.">
+<title>Wiztonrey AI BetScout</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121e30;--line:#26364d;--muted:#9aabc1;--text:#edf4ff;--cyan:#22d3ee;--green:#34d399;--amber:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#0b1220,#101d31);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}header{padding:28px max(20px,calc((100% - 1100px)/2));border-bottom:1px solid var(--line);background:#0d1727}h1{margin:0;font-size:clamp(25px,4vw,38px);letter-spacing:-1px}h1 span{color:var(--cyan)}header p{margin:7px 0 0;color:var(--muted);max-width:720px}.wrap{max-width:1100px;margin:auto;padding:24px 18px 50px}.notice{border:1px solid #6b5524;background:#332a17;color:#ffe7a3;border-radius:12px;padding:12px 15px;margin-bottom:20px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 8px 30px #0002}h2{font-size:18px;margin:0 0 14px}label{display:block;color:#c6d4e7;font-size:13px;margin:11px 0 5px}input,select,textarea{width:100%;background:#0b1524;border:1px solid #34465f;border-radius:9px;color:var(--text);padding:11px;font:inherit}textarea{min-height:76px;resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:9px;padding:11px 14px;font-weight:700;cursor:pointer;background:var(--cyan);color:#06202a;margin-top:13px}.btn.secondary{background:#263950;color:var(--text)}.btn.danger{background:#5b2932;color:#ffe3e6}.result{margin-top:13px;padding:12px;background:#0b1524;border:1px solid var(--line);border-radius:10px;color:#d9e8f8}.muted{color:var(--muted)}.big{font-size:26px;font-weight:800;color:var(--cyan)}.pill{display:inline-block;padding:3px 8px;border-radius:20px;background:#183a3b;color:#8ff4d2;font-size:12px}table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}th{color:#a9bfd8}.scroll{overflow-x:auto}.foot{color:var(--muted);font-size:12px;margin-top:20px}.full{grid-column:1/-1}.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:9px}.stat{padding:12px;border:1px solid var(--line);border-radius:10px;background:#0b1524}.stat strong{display:block;font-size:21px;color:var(--cyan)}.small{font-size:12px;color:var(--muted)}button:focus,input:focus,select:focus,textarea:focus{outline:2px solid var(--cyan);outline-offset:1px}
+</style>
+</head>
+<body>
+<header><h1>Wiztonrey <span>AI BetScout</span></h1><p>A disciplined football research desk for comparing probabilities, checking accumulator maths and tracking predictions without risking money.</p></header>
+<main class="wrap">
+<div class="notice"><strong>Reality check:</strong> No model can guarantee wins or honestly promise 90–95% certainty on ordinary football markets. This tool is a research and paper-tracking aid—not a live-data feed, bookmaker connection, or betting service.</div>
+<div class="grid">
+<section class="card">
+<h2>1. Match assessment</h2>
+<label for="match">Match / fixture</label><input id="match" placeholder="e.g. Team A vs Team B">
+<div class="row"><div><label for="league">League / competition</label><input id="league" placeholder="Competition"></div><div><label for="market">Market</label><select id="market"><option>Home win</option><option>Draw</option><option>Away win</option><option>Over 1.5 goals</option><option>Over 2.5 goals</option><option>Under 2.5 goals</option><option>Both teams to score — Yes</option><option>Both teams to score — No</option><option>Double chance 1X</option><option>Double chance X2</option></select></div></div>
+<div class="row"><div><label for="odds">Decimal odds</label><input id="odds" type="number" min="1.01" step="0.01" placeholder="1.50"></div><div><label for="prob">Your estimated probability (%)</label><input id="prob" type="number" min="0" max="100" step="0.1" placeholder="e.g. 68"></div></div>
+<label for="evidence">Evidence / concerns</label><textarea id="evidence" placeholder="Recent form, injuries, home/away performance, rest, motivation, lineup uncertainty, sample size…"></textarea>
+<button class="btn" id="assess">Assess selection</button><div class="result" id="assessment" aria-live="polite">Enter a fixture, odds and your evidence-based probability to see the comparison.</div>
+</section>
+<section class="card">
+<h2>2. Accumulator calculator</h2>
+<p class="muted small">Enter decimal odds separated by commas. This calculates arithmetic only; it does not assess whether selections are good.</p>
+<label for="legs">Selection odds</label><textarea id="legs" placeholder="1.35, 1.42, 1.55"></textarea>
+<div class="row"><div><label for="stake">Hypothetical stake</label><input id="stake" type="number" min="0" step="0.01" value="1000"></div><div><label for="unit">Currency label</label><input id="unit" value="₦"></div></div>
+<button class="btn" id="calculate">Calculate accumulator</button><div class="result" id="accum" aria-live="polite">Combined odds and break-even probability will appear here.</div>
+</section>
+<section class="card">
+<h2>3. Prediction journal</h2>
+<p class="muted small">Save your research and track outcomes before considering any real-world decisions. Records stay in this browser on this device.</p>
+<button class="btn" id="save">Save current assessment</button>
+<div class="statgrid" style="margin-top:14px"><div class="stat"><span class="small">Tracked</span><strong id="tracked">0</strong></div><div class="stat"><span class="small">Settled accuracy</span><strong id="accuracy">—</strong></div><div class="stat"><span class="small">Pending</span><strong id="pending">0</strong></div></div>
+<div class="scroll"><table><thead><tr><th>Fixture / market</th><th>Odds</th><th>Estimate</th><th>Outcome</th><th>Action</th></tr></thead><tbody id="journal"><tr><td colspan="5" class="muted">No saved predictions yet.</td></tr></tbody></table></div>
+<button class="btn secondary" id="export">Export journal CSV</button><button class="btn danger" id="clear">Clear journal</button>
+</section>
+<section class="card">
+<h2>4. Research checklist</h2>
+<ul class="muted">
+<li>Confirm the fixture date, competition and venue from reliable sources.</li><li>Check likely lineups, injuries and suspensions; don't assume old team news is current.</li><li>Compare recent form with opponent strength, not just win/loss streaks.</li><li>Review home/away splits and relevant goal or scoring rates.</li><li>Consider schedule congestion, travel, weather and motivation.</li><li>Compare your probability with the bookmaker's implied probability.</li><li>Record uncertainty and pass when evidence is weak.</li>
+</ul><p class="small">Implied probability shown here is 1 ÷ decimal odds. It includes bookmaker margin when based on a single quoted price.</p>
+</section>
+<section class="card full">
+<h2>5. Product status & roadmap</h2>
+<div class="row"><div><span class="pill">Available in this version</span><ul class="muted"><li>Manual match and market assessment</li><li>Odds / implied-probability comparison</li><li>Accumulator arithmetic</li><li>Local prediction journal and CSV export</li></ul></div><div><span class="pill">Not connected yet</span><ul class="muted"><li>SportyBet fixtures or live odds</li><li>Verified injury / lineup / statistics feeds</li><li>External AI prediction engine</li><li>User accounts, cloud sync or automated betting</li></ul></div></div>
+<p class="foot">Privacy: journal data is stored locally in your browser using local storage. Avoid using a shared device if you want those records private. This app does not request payment or account credentials.</p>
+</section>
+</div>
+<p class="foot">Wiztonrey AI BetScout · Research responsibly. Never stake money you cannot afford to lose. This tool is not financial advice and does not guarantee outcomes.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const num=v=>Number.parseFloat(v);
+function assess(){
+ const match=$('match').value.trim(), odds=num($('odds').value), p=num($('prob').value);
+ if(!match||!Number.isFinite(odds)||odds<=1||!Number.isFinite(p)||p<0||p>100){$('assessment').textContent='Please enter a fixture, decimal odds greater than 1.00, and a probability from 0 to 100.';return null}
+ const implied=100/odds, edge=p-implied, ev=(p/100*odds)-1;
+ const data={match,league:$('league').value.trim(),market:$('market').value,odds,prob:p,evidence:$('evidence').value.trim(),implied,edge,ev,created:new Date().toISOString()};
+ $('assessment').innerHTML='<div class="statgrid"><div class="stat"><span class="small">Bookmaker implied</span><strong>'+implied.toFixed(1)+'%</strong></div><div class="stat"><span class="small">Your estimate</span><strong>'+p.toFixed(1)+'%</strong></div><div class="stat"><span class="small">Difference</span><strong>'+ (edge>=0?'+':'')+edge.toFixed(1)+'pp</strong></div></div><p>Estimated expected return per 1 unit: <b>'+ (ev>=0?'+':'')+(ev*100).toFixed(1)+'%</b> before any real-world constraints. Positive output depends entirely on your probability being accurate.</p><p class="small">This is not proof of an edge. Check the quality and sample size of your evidence; avoid false precision.</p>';
+ return data;
+}
+$('assess').addEventListener('click',assess);
+$('calculate').addEventListener('click',()=>{
+ const raw=$('legs').value.split(/[,
+]+/).map(x=>x.trim()).filter(Boolean), odds=raw.map(num), stake=num($('stake').value), unit=$('unit').value||'';
+ if(!odds.length||odds.some(x=>!Number.isFinite(x)||x<=1)||!Number.isFinite(stake)||stake<0){$('accum').textContent='Enter valid decimal odds above 1.00 and a non-negative stake.';return}
+ const combined=odds.reduce((a,b)=>a*b,1), payout=stake*combined, implied=100/combined;
+ $('accum').innerHTML='<div class="big">'+combined.toFixed(3)+'x</div><p>Legs: '+odds.length+' · Combined implied break-even probability: <b>'+implied.toFixed(2)+'%</b></p><p>Hypothetical gross return: <b>'+unit+payout.toFixed(2)+'</b></p><p class="small">Hypothetical net gain if all selections win: '+unit+(payout-stake).toFixed(2)+'. Actual bookmaker terms, limits, voids and rounding may differ.</p>';
+});
+const KEY='wiztonrey-betscout-journal-v1';
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
+function write(rows){localStorage.setItem(KEY,JSON.stringify(rows));render()}
+function render(){
+ const rows=read(), settled=rows.filter(r=>r.outcome==='Won'||r.outcome==='Lost'), wins=settled.filter(r=>r.outcome==='Won').length;
+ $('tracked').textContent=rows.length;$('pending').textContent=rows.filter(r=>r.outcome==='Pending').length;$('accuracy').textContent=settled.length?(wins/settled.length*100).toFixed(1)+'%':'—';
+ $('journal').innerHTML=rows.length?rows.map(r=>'<tr><td><b>'+esc(r.match)+'</b><br><span class="small">'+esc(r.market)+' · '+esc(r.league||'No league')+'</span></td><td>'+r.odds.toFixed(2)+'</td><td>'+r.prob.toFixed(1)+'%</td><td><select data-id="'+r.id+'" class="outcome"><option '+(r.outcome==='Pending'?'selected':'')+'>Pending</option><option '+(r.outcome==='Won'?'selected':'')+'>Won</option><option '+(r.outcome==='Lost'?'selected':'')+'>Lost</option><option '+(r.outcome==='Void'?'selected':'')+'>Void</option></select></td><td><button class="btn danger remove" data-id="'+r.id+'" style="margin:0;padding:6px 9px">Delete</button></td></tr>').join(''):'<tr><td colspan="5" class="muted">No saved predictions yet.</td></tr>';
+ document.querySelectorAll('.outcome').forEach(el=>el.addEventListener('change',()=>{const a=read();const r=a.find(x=>x.id===el.dataset.id);if(r){r.outcome=el.value;write(a)}}));
+ document.querySelectorAll('.remove').forEach(el=>el.addEventListener('click',()=>write(read().filter(x=>x.id!==el.dataset.id))));
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('save').addEventListener('click',()=>{const d=assess();if(!d)return;const rows=read();rows.unshift({...d,id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),outcome:'Pending'});write(rows)});
+$('clear').addEventListener('click',()=>{if(confirm('Delete every saved prediction from this browser?'))write([])});
+$('export').addEventListener('click',()=>{const rows=read();if(!rows.length){alert('There are no records to export.');return}const cols=['match','league','market','odds','prob','implied','edge','ev','outcome','created','evidence'];const csv=[cols.join(','),...rows.map(r=>cols.map(k=>'"'+String(r[k]??'').replace(/"/g,'""')+'"').join(','))].join('\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='wiztonrey-betscout-journal.csv';a.click();URL.revokeObjectURL(a.href)});
+render();
+</script>
+</body></html>
