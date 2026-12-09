@@ -13,8 +13,20 @@
 <body>
 <header><h1>Wiztonrey <span>AI BetScout</span></h1><p>A disciplined football research desk for comparing probabilities, checking accumulator maths and tracking predictions without risking money.</p></header>
 <main class="wrap">
-<div class="notice"><strong>Reality check:</strong> No model can guarantee wins or honestly promise 90–95% certainty on ordinary football markets. This tool is a research and paper-tracking aid—not a live-data feed, bookmaker connection, or betting service.</div>
+<div class="notice"><strong>Honest performance standard:</strong> No model can guarantee wins or honestly promise 90–95% certainty on ordinary football markets. Fixture lookup is optional and requires your own provider token; this app does not connect to SportyBet odds or place bets.</div>
 <div class="grid">
+<section class="card full">
+<h2>Live football fixtures</h2>
+<p class="muted small">Optional fixture feed: football-data.org API v4. Create your own API token and enter it below. It is stored only in this browser tab's session storage, not in this public repository. Do not share it or use a shared device.</p>
+<label for="apiToken">Your football-data.org API token</label><input id="apiToken" type="password" autocomplete="off" placeholder="Paste your personal API token">
+<div class="row"><div><label for="dateFrom">From date</label><input id="dateFrom" type="date"></div><div><label for="dateTo">To date</label><input id="dateTo" type="date"></div></div>
+<label for="competitions">Competitions</label><select id="competitions"><option value="PL,CL,PD,BL1,SA,FL1,DED,PPL">Major European leagues + UEFA</option><option value="PL">Premier League</option><option value="CL">Champions League</option><option value="PD">La Liga</option><option value="BL1">Bundesliga</option><option value="SA">Serie A</option><option value="FL1">Ligue 1</option><option value="DED">Eredivisie</option><option value="PPL">Primeira Liga</option><option value="WC">World Cup</option></select>
+<button class="btn" id="testApi">Test connection</button> <button class="btn secondary" id="loadFixtures">Load fixtures</button>
+<div class="small" id="apiStatus" aria-live="polite">Not connected. Add your token to enable fixture requests.</div>
+<div class="result" id="fixtures">No live fixtures loaded yet.</div>
+<p class="small"><a href="https://www.football-data.org/client/register" target="_blank" rel="noopener noreferrer">Get an API token</a> · <a href="https://docs.football-data.org/general/v4/index.html" target="_blank" rel="noopener noreferrer">API documentation</a></p>
+<p class="small">This feed supplies fixtures and scores only where your plan permits. It does not supply SportyBet odds, verified injuries or guaranteed lineups. Free-tier coverage and request limits are controlled by the provider.</p>
+</section>
 <section class="card">
 <h2>1. Match assessment</h2>
 <label for="match">Match / fixture</label><input id="match" placeholder="e.g. Team A vs Team B">
@@ -46,11 +58,11 @@
 </section>
 <section class="card full">
 <h2>5. Product status & roadmap</h2>
-<div class="row"><div><span class="pill">Available in this version</span><ul class="muted"><li>Manual match and market assessment</li><li>Odds / implied-probability comparison</li><li>Accumulator arithmetic</li><li>Local prediction journal and CSV export</li></ul></div><div><span class="pill">Not connected yet</span><ul class="muted"><li>SportyBet fixtures or live odds</li><li>Verified injury / lineup / statistics feeds</li><li>External AI prediction engine</li><li>User accounts, cloud sync or automated betting</li></ul></div></div>
+<div class="row"><div><span class="pill">Available in this version</span><ul class="muted"><li>Manual match and market assessment</li><li>Odds / implied-probability comparison</li><li>Accumulator arithmetic</li><li>Local prediction journal and CSV export</li></ul></div><div><span class="pill">Not connected yet</span><ul class="muted"><li>SportyBet prices or independent live odds</li><li>Verified injury / lineup feeds</li><li>External AI prediction engine</li><li>User accounts, cloud sync or automated betting</li></ul></div></div>
 <p class="foot">Privacy: journal data is stored locally in your browser using local storage. Avoid using a shared device if you want those records private. This app does not request payment or account credentials.</p>
 </section>
 </div>
-<p class="foot">Wiztonrey AI BetScout · Research responsibly. Never stake money you cannot afford to lose. This tool is not financial advice and does not guarantee outcomes.</p>
+<p class="foot">Wiztonrey AI BetScout · Fixture source: football-data.org where connected. Research responsibly. Never stake money you cannot afford to lose. This tool is not financial advice and does not guarantee outcomes.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -71,7 +83,18 @@ $('calculate').addEventListener('click',()=>{
  const combined=odds.reduce((a,b)=>a*b,1), payout=stake*combined, implied=100/combined;
  $('accum').innerHTML='<div class="big">'+combined.toFixed(3)+'x</div><p>Legs: '+odds.length+' · Combined implied break-even probability: <b>'+implied.toFixed(2)+'%</b></p><p>Hypothetical gross return: <b>'+unit+payout.toFixed(2)+'</b></p><p class="small">Hypothetical net gain if all selections win: '+unit+(payout-stake).toFixed(2)+'. Actual bookmaker terms, limits, voids and rounding may differ.</p>';
 });
-const KEY='wiztonrey-betscout-journal-v1';
+const KEY='wiztonrey-betscout-journal-v2';
+const TOKEN_KEY='betscout-football-data-token';
+const isoDate=d=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+$('dateFrom').value=isoDate(new Date());
+$('dateTo').value=isoDate(new Date(Date.now()+7*86400000));
+$('apiToken').value=sessionStorage.getItem(TOKEN_KEY)||'';
+function getToken(){const t=$('apiToken').value.trim();if(t)sessionStorage.setItem(TOKEN_KEY,t);return t}
+async function footballApi(path){const token=getToken();if(!token)throw Error('Enter your football-data.org API token first.');const res=await fetch('https://api.football-data.org/v4'+path,{headers:{'X-Auth-Token':token,Accept:'application/json'}});if(!res.ok){if(res.status===401)throw Error('Token rejected. Check the copied token.');if(res.status===403)throw Error('Your provider plan does not permit this resource or competition.');if(res.status===429)throw Error('Provider request limit reached. Wait before trying again.');throw Error('Provider returned HTTP '+res.status)}return res.json()}
+$('testApi').addEventListener('click',async()=>{const b=$('testApi');b.disabled=true;$('apiStatus').textContent='Testing token…';try{const d=await footballApi('/competitions');$('apiStatus').textContent='Connected. '+(d.count??(d.competitions||[]).length)+' competitions visible to this account.'}catch(e){$('apiStatus').textContent='Connection issue: '+e.message}finally{b.disabled=false}});
+let fixtureCache=[];
+$('loadFixtures').addEventListener('click',async()=>{const b=$('loadFixtures');b.disabled=true;$('fixtures').textContent='Loading fixtures…';try{const from=$('dateFrom').value,to=$('dateTo').value;if(!from||!to||to<from)throw Error('Choose a valid date range.');if((new Date(to)-new Date(from))/86400000>14)throw Error('Use a date range of 14 days or fewer to conserve API quota.');const q=new URLSearchParams({dateFrom:from,dateTo:to,competitions:$('competitions').value});const d=await footballApi('/matches?'+q.toString());fixtureCache=d.matches||[];$('apiStatus').textContent='Last refresh: '+new Date().toLocaleString()+' · '+fixtureCache.length+' fixtures returned.';if(!fixtureCache.length){$('fixtures').textContent='No fixtures returned for this date range and competition selection.';return}$('fixtures').innerHTML=fixtureCache.map((m,i)=>'<div class="fixture" style="padding:9px 0;border-bottom:1px solid #26364d"><div><b>'+esc(m.homeTeam?.name||'Home')+' vs '+esc(m.awayTeam?.name||'Away')+'</b><br><span class="small">'+esc(m.competition?.name||'Competition')+' · '+esc(m.utcDate?new Date(m.utcDate).toLocaleString():'Date TBC')+' · '+esc(m.status||'Scheduled')+'</span></div><button class="btn secondary use-fixture" data-index="'+i+'" style="margin:0">Use fixture</button></div>').join('');document.querySelectorAll('.use-fixture').forEach(el=>el.addEventListener('click',()=>{const m=fixtureCache[Number(el.dataset.index)];$('match').value=(m.homeTeam?.name||'Home')+' vs '+(m.awayTeam?.name||'Away');$('league').value=m.competition?.name||'';$('assessment').textContent='Fixture added. Enter current bookmaker odds and your own evidence-based probability.';$('match').scrollIntoView({behavior:'smooth',block:'center'})}))}catch(e){$('fixtures').textContent=e.message;$('apiStatus').textContent='Fixture request not completed.'}finally{b.disabled=false}});
+
 function read(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return []}}
 function write(rows){localStorage.setItem(KEY,JSON.stringify(rows));render()}
 function render(){
