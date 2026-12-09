@@ -31,7 +31,7 @@ The repository includes .github/workflows/deploy.yml. In GitHub, open Settings â
 ## Limitations and responsible use
 - Fixture coverage depends on the provider's plan and current availability.
 - This app does not ingest SportyBet prices, verified injuries, confirmed lineups or every global league.
-- It does not yet include a validated prediction model, historical backtesting pipeline, cloud accounts or synchronized journals.
+- The included Poisson baseline is exploratory only; it has not been calibrated or backtested. A production-grade model, historical backtesting pipeline, cloud accounts and synchronized journals are still outstanding.
 - No model can guarantee wins or honestly promise 90â€“95% certainty for ordinary football selections.
 - Expected value is only as credible as the probability estimate entered; it is not proof of a profitable edge.
 - The app does not place bets or request payment details.
